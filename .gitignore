@@ -1,0 +1,18 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Data
+data/
+
+# Build / egg-info
+*.egg-info/
+dist/
+
+# CUDA / external repos
+tiny-cuda-nn/
+
+# System files
+.DS_Store

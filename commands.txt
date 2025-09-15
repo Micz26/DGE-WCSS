@@ -1,0 +1,20 @@
+
+local
+
+python launch.py --config configs/dge.yaml --train \
+        data.source="PATH_TO_DATA" \
+        system.gs_source="pc_no_binding.ply" \
+        system.prompt_processor.prompt="YOUR PROMPT"
+        system.seg_prompt="PROMPT_FOR_SEG"
+
+
+global
+
+python launch.py --config configs/dge.yaml --train \
+        data.source="460/images" \
+        system.gs_source="data/pc_no_binding.ply" \
+        system.prompt_processor.prompt="turn her into statue"
+
+python launch.py --config configs/dge.yaml --train \
+        system.gs_source="data/pc_no_binding.ply" \
+        system.prompt_processor.prompt="turn her into statue"
