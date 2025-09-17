@@ -14,7 +14,7 @@ from lang_sam import LangSAM
 class LangSAMTextSegmentor(torch.nn.Module):
     def __init__(self, sam_type="vit_h"):
         super().__init__()
-        self.model = LangSAM(sam_type)
+        self.model = LangSAM()
 
         self.to_pil_image = ToPILImage(mode="RGB")
         self.to_tensor = ToTensor()

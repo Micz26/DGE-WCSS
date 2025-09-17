@@ -15,6 +15,8 @@
 #include <vector>
 #include "rasterizer.h"
 #include <cuda_runtime_api.h>
+#include <cstdint>  // dla uint32_t, uint64_t
+#include <cfloat>   // dla FLT_MAX
 
 namespace CudaRasterizer
 {

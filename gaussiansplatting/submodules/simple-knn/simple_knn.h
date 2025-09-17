@@ -8,7 +8,8 @@
  *
  * For inquiries contact  george.drettakis@inria.fr
  */
-
+#include <cfloat> 
+#include <cstdint>
 #ifndef SIMPLEKNN_H_INCLUDED
 #define SIMPLEKNN_H_INCLUDED
 

@@ -11,10 +11,40 @@ python launch.py --config configs/dge.yaml --train \
 global
 
 python launch.py --config configs/dge.yaml --train \
-        data.source="460/images" \
+        data.source="460" \
         system.gs_source="data/pc_no_binding.ply" \
         system.prompt_processor.prompt="turn her into statue"
+        
+
+python launch.py --config configs/dge.yaml --train \
+        system.gs_source="beard-20250917T180642Z-1-001/beard/global/broda_global_218.ply" \
+        system.prompt_processor.prompt="transform this beard to Van Gogh Style"
 
 python launch.py --config configs/dge.yaml --train \
         system.gs_source="data/pc_no_binding.ply" \
         system.prompt_processor.prompt="turn her into statue"
+
+
+"""
+POINTNET_CKPT=$HOME/ml-splat-xai/pointnet_toys_kl_3-5.ckpt \
+DATA_DIR=$HOME/ml-splat-xai/new_dataset/new_dataset \
+sbatch train_job.sh
+
+POINTNET_CKPT=$HOME/ml-splat-xai/pointnet_toys_kl_3-5.ckpt \
+DATA_DIR=$HOME/ml-splat-xai/new_dataset/new_dataset \
+sbatch sanity_job.sh
+
+ssh mikcza9427@ui.wcss.pl 
+
+scp -r mikcza9427@ui.wcss.pl:~/ml-splat-xai/sanity_check/epic_visualizations ~/PythonProjects/ml-splat-xai/wcss_sanity/
+scancel -u mikcza9427
+
+scp -r mikcza9427@ui.wcss.pl:~/ml-splat-xai/experiments ~/PythonProjects/ml-splat-xai/14_epochs_30_3/
+
+
+POINTNET_CKPT=$HOME/ml-splat-xai/pointnet_toys_kl_3-5.ckpt \
+DATA_DIR=$HOME/ml-splat-xai/new_dataset/new_dataset \
+CKPT=$HOME/ml-splat-xai/30_epochs_30_3/epic-epoch=15-val/epic_purity_loss=-0.0886.ckpt \
+sbatch train_job.sh
+
+"""

@@ -106,6 +106,8 @@ class _RasterizeGaussians(torch.autograd.Function):
                 )
                 raise ex
         else:
+            args_float = tuple(a.float() if isinstance(a, torch.Tensor) else a for a in args)
+
             (
                 num_rendered,
                 color,
@@ -114,7 +116,7 @@ class _RasterizeGaussians(torch.autograd.Function):
                 geomBuffer,
                 binningBuffer,
                 imgBuffer,
-            ) = _C.rasterize_gaussians(*args)
+            ) = _C.rasterize_gaussians(*args_float)
 
         # Keep relevant tensors for backward
         ctx.raster_settings = raster_settings

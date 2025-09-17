@@ -6,7 +6,7 @@ seed: 0
 data_type: "gs-load"
 data:
   batch_size: 1
-  source: ???
+  source: "beard_218-20250917T180421Z-1-001/beard_218"
   max_view_num: 20
   eval_camera_distance: 4.0
   camera_distance_range: [1.5, 4.0]
@@ -51,7 +51,7 @@ system:
     max_step_percent: 0.98
     guidance_scale: 7.5
     condition_scale: 1.5
-    camera_batch_size: 5
+    camera_batch_size: 2
   
   loggers:
     wandb:
@@ -78,7 +78,7 @@ trainer:
   num_sanity_val_steps: 0
   val_check_interval: 500
   enable_progress_bar: true
-  precision: 16-mixed
+  precision: 32
 
 checkpoint:
   save_last: true # save at each validation time

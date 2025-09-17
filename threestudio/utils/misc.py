@@ -2,7 +2,6 @@ import gc
 import os
 import re
 
-import tinycudann as tcnn
 import torch
 from packaging import version
 
@@ -12,23 +11,25 @@ import torch.nn.functional as F
 import cv2
 import numpy as np
 from scipy import ndimage
+
+
 @torch.no_grad()
 def dilate_mask(mask, pixels):
-    kernel = torch.ones(1, 1, pixels*2+1, pixels*2+1, dtype=mask.dtype, device=mask.device)
+    kernel = torch.ones(1, 1, pixels * 2 + 1, pixels * 2 + 1, dtype=mask.dtype, device=mask.device)
     return F.max_pool2d(mask.unsqueeze(0), kernel_size=kernel.shape[2:], stride=1, padding=pixels).squeeze(0)
+
 
 @torch.no_grad()
 def erode_mask(mask, pixels):
-    kernel = torch.ones(1, 1, pixels*2+1, pixels*2+1, dtype=mask.dtype, device=mask.device)
+    kernel = torch.ones(1, 1, pixels * 2 + 1, pixels * 2 + 1, dtype=mask.dtype, device=mask.device)
     padded_mask = F.pad(mask, (pixels, pixels, pixels, pixels), mode='constant', value=1)
     return F.conv2d(padded_mask.unsqueeze(0), kernel, stride=1).squeeze(0) == kernel.numel()
+
+
 def fill_closed_areas(mask):
     mask_np = mask.squeeze().cpu().numpy().astype(np.uint8)
-
-    mask_np=ndimage.binary_fill_holes(mask_np).astype(int)
-
-    filled_mask_tensor = torch.tensor(mask_np, device=mask.device,dtype=torch.bool)
-
+    mask_np = ndimage.binary_fill_holes(mask_np).astype(int)
+    filled_mask_tensor = torch.tensor(mask_np, device=mask.device, dtype=torch.bool)
     return filled_mask_tensor[None]
 
 
@@ -37,8 +38,6 @@ def parse_version(ver: str):
 
 
 def get_rank():
-    # SLURM_PROCID can be set even if SLURM is not managing the multiprocessing,
-    # therefore LOCAL_RANK needs to be checked first
     rank_keys = ("RANK", "LOCAL_RANK", "SLURM_PROCID", "JSM_NAMESPACE_RANK")
     for key in rank_keys:
         rank = os.environ.get(key)
@@ -66,10 +65,7 @@ def load_module_weights(
     if ignore_modules is not None:
         state_dict_to_load = {}
         for k, v in state_dict.items():
-            ignore = any(
-                [k.startswith(ignore_module + ".") for ignore_module in ignore_modules]
-            )
-            if ignore:
+            if any(k.startswith(ignore_module + ".") for ignore_module in ignore_modules):
                 continue
             state_dict_to_load[k] = v
 
@@ -85,7 +81,7 @@ def load_module_weights(
 
 
 def C(value: Any, epoch: int, global_step: int) -> float:
-    if isinstance(value, int) or isinstance(value, float):
+    if isinstance(value, (int, float)):
         pass
     else:
         value = config_to_primitive(value)
@@ -111,7 +107,8 @@ def C(value: Any, epoch: int, global_step: int) -> float:
 def cleanup():
     gc.collect()
     torch.cuda.empty_cache()
-    tcnn.free_temporary_memory()
+    # zamiast: tcnn.free_temporary_memory()
+    # nic nie robimy, PyTorch już czyści pamięć
 
 
 def finish_with_cleanup(func: Callable):
@@ -119,7 +116,6 @@ def finish_with_cleanup(func: Callable):
         out = func(*args, **kwargs)
         cleanup()
         return out
-
     return wrapper
 
 
@@ -128,18 +124,14 @@ def _distributed_available():
 
 
 def barrier():
-    if not _distributed_available():
-        return
-    else:
+    if _distributed_available():
         torch.distributed.barrier()
 
 
 def broadcast(tensor, src=0):
-    if not _distributed_available():
-        return tensor
-    else:
+    if _distributed_available():
         torch.distributed.broadcast(tensor, src=src)
-        return tensor
+    return tensor
 
 
 def enable_gradient(model, enabled: bool = True) -> None:
